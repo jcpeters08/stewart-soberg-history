@@ -261,9 +261,26 @@ body.full #expand{background:var(--ink);color:#fff}body.full #expand svg{transfo
  #lifetimes h3,#ageCompare caption{font-size:21px}.lifeBar{min-height:25px;font-size:13px}
 }
 
+/* Keep each special collection one click away, even when the sidebar is below the tree. */
+#collectionShortcuts{display:flex;align-items:center;justify-content:center;background:#e2efeb;color:#154e48;min-height:44px;border-bottom:1px solid #bcd3cd}
+#collectionShortcuts a{display:flex;align-items:center;justify-content:center;gap:8px;padding:0 clamp(15px,2.6vw,44px);height:43px;font-size:14px;line-height:1.2;font-weight:600;letter-spacing:.005em;color:inherit;text-decoration:none;position:relative}
+#collectionShortcuts a+a:before{content:"";position:absolute;left:0;width:1px;height:18px;background:#b2cbc4}
+#collectionShortcuts a:hover{background:#cfe5de;color:#0b423b;text-decoration:underline}
+#collectionShortcuts a:focus-visible{outline-offset:-3px}
+#collectionShortcuts svg{flex:none}
+body.full #collectionShortcuts{display:none}
+@media(min-width:831px){main{height:calc(100dvh - 127px)}}
+@media(max-width:560px){
+ #collectionShortcuts a{font-size:clamp(12px,3.24vw,14px);gap:5px;flex:auto;padding:0 5px}
+ #collectionShortcuts svg{width:15px;height:15px}
+ #wide{height:clamp(410px,calc(100svh - 206px),680px)}
+}
+@media(max-width:373px){#collectionShortcuts svg{display:none}}
+
 </style></head>
 <body><header><svg aria-hidden="true" viewBox="0 0 700 96" preserveAspectRatio="xMidYMax slice"><defs><path id="fir" d="M0 0v-42l-6 14h3l-8 12h6L-15 -4H-2V0H2V-4H15L5-16H11L3-28H6L0-42" fill="#102e36"/></defs><circle cx="322" cy="49" r="26" fill="#f8c687"/><path fill="#59898b" d="M0 73L105 45 148 52 197 23 213 28 237 12 284 50 301 42 337 61 418 30 437 36 478 13 501 35 526 25 606 62 700 65V96H0"/><path fill="#2f6368" d="M0 36L70 30 148 62 198 50 230 58 256 47 305 66 345 63 386 49 422 65 506 38 570 52 640 34 700 66V96H0"/><path fill="#a5c6b8" d="M247 73H454L390 76H290L341 79 415 80 368 83 418 88 399 96H242L330 88 295 82 265 81 318 78Z"/><path fill="#102e36" d="M0 15L105 49 221 69 307 83 148 96H0ZM700 13L582 28 488 68 398 85 431 96H700"/><g id="pines"></g></svg>
 <button data-whole>Stewart &amp; Soberg<small id="edition"></small></button><nav aria-label="Explore"><button data-whole class="on">Whole tree</button><button data-focus data-home>Family</button><button data-map>Map</button><button data-lines>Lineage</button><button data-search>People</button><button data-story>Stories</button><button data-records>Records</button><button data-route>Connections</button></nav></header>
+<div id="collectionShortcuts" role="navigation" aria-label="Family history exhibits"><a href="#lifespans" aria-haspopup="dialog"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 3v18h18M7 17v-5m5 5V5m5 12V9"/></svg>Lifespans</a><a href="#iowa" aria-haspopup="dialog"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 5l7-2 6 2 7-2v16l-7 2-6-2-7 2zM9 3v16m6-14v16M3 13l6-2m6 2 7-2"/></svg>Iowa land map</a><a href="#farms" aria-haspopup="dialog"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 16V9l7-6 7 6v6m-9-1v-4h4v5M2 19q5-3 10 0t10 0"/></svg>Columbia farms</a></div>
 <main><section id="room" aria-label="Family tree">
 <div id="tools"><button class="lookup" data-search><svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13L18 18" stroke="currentColor" stroke-width="2"/></svg>Find a person<kbd>/</kbd></button>
 <select id="jump" aria-label="Jump to a family"><option value="">Jump to a branch</option></select><div class="switch"><button data-view="up">Ancestors</button><button data-view="family">Family</button></div></div>
@@ -1796,6 +1813,13 @@ document.addEventListener('click',e=>{
 });
 
 
+$('collectionShortcuts').addEventListener('click',e=>{
+ const a=e.target.closest('a');
+ if(!a||e.defaultPrevented||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button!==0)return;
+ e.preventDefault();
+ const open={'#lifespans':showLifespans,'#iowa':showIowa,'#farms':showFarms};
+ if(Object.hasOwn(open,a.hash))open[a.hash]()
+});
 function readLink(){
  const [key,id,via,cap]=location.hash.slice(1).split('/');
  if(key==='ancestors'){byAncestors(id,Number(cap),hasID(via)?via:'',false);return}
