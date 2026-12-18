@@ -50,7 +50,12 @@ details[open]>summary:after{transform:translateY(3px) rotate(225deg)}
 #chapters::-webkit-scrollbar-thumb{background:#779d9c;border-radius:3px}
 time{font-size:13px;flex:none;min-width:4ch;font-variant-numeric:tabular-nums;color:#b9d3d1}#chapters a[aria-current] time{color:inherit}
 @media(min-width:921px){#chapterBox summary{pointer-events:none;cursor:default}#chapterBox summary:after{display:none}}
-#videoError{margin:12px 0}#videoError a,.instructions a{text-decoration:underline}
+#videoError{margin:12px 0 0;font-size:15px;color:#f8ca8c}.instructions a{text-decoration:underline}
+.filmAccess{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+a#directFilm{min-height:44px;display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--gold);font-weight:550}
+@media(max-width:1120px){.filmAccess #captionNote{display:none}}
+@media(max-width:700px){.filmAccess{width:100%;justify-content:space-between;border-bottom:1px solid #476167;gap:4px}.filmAccess #captionNote{display:block;font-size:12px}.filmAccess #captionNote span{padding-inline:1px}a#directFilm{font-size:13px}.cinema .actions{padding:0 0 3px;gap:1px}}
+@media(max-width:390px){.filmAccess #captionNote{display:none}.filmAccess{justify-content:center}}
 .actions,.actions>a,.actions button,.actions nav a{display:flex;align-items:center;gap:7px}.actions{justify-content:space-between;min-height:74px;padding-block:8px;flex-wrap:wrap}
 #captionNote,.size{color:#c1d4d3;font-size:14px}#captionNote span{padding-inline:7px}
 .actions button,.actions nav a{min-height:44px;font-weight:550;line-height:1.2}.actions svg{color:var(--gold);width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -131,8 +136,7 @@ footer{background:var(--night);color:#e3eeeb}footer .wrap{min-height:90px;font-s
   <div class="wrap">
    <div class="theater">
     <div class="screen" id="film">
-     <video id="movie" controls playsinline preload="none" poster="poster.jpg" width="1920" height="1080" aria-label="William Martin at Valley Forge, 5 minutes and 32 seconds" aria-describedby="captionNote">
-      <source src="william-martin.mp4" type="video/mp4">
+     <video id="movie" controls playsinline preload="none" src="william-martin.mp4" poster="poster.jpg" width="1920" height="1080" aria-label="William Martin at Valley Forge, 5 minutes and 32 seconds" aria-describedby="captionNote">
       <track kind="captions" src="captions.vtt" srclang="en" label="English">
       <a href="william-martin.mp4">Open the MP4</a> or read the transcript below.
      </video>
@@ -159,9 +163,9 @@ footer{background:var(--night);color:#e3eeeb}footer .wrap{min-height:90px;font-s
      </ol>
     </details>
    </div>
-   <p hidden id="videoError" role="status">Playback was interrupted. <a href="william-martin.mp4">Open the film directly</a> or <a href="#transcript">read the transcript</a>.</p>
+   <p hidden id="videoError" role="status"></p>
    <div class="actions">
-    <span id="captionNote">5 min 32 sec <span>·</span> English captions</span>
+    <div class="filmAccess"><span id="captionNote">5 min 32 sec <span>·</span> English captions</span><a id="directFilm" href="william-martin.mp4">Open the film directly <span aria-hidden="true">↗</span></a></div>
     <nav aria-label="Film tools">
      <a href="#transcript"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 3h16v18H4zM8 8h8M8 12h8M8 16h5"/></svg>Transcript</a>
      <button type="button" hidden id="copy"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 15 6-6m-6 1-3 3a4 4 0 1 0 5 5l2-2m2-2 3-3a4 4 0 1 0-5-5l-2 2"/></svg><span>Copy film link</span></button>
@@ -342,7 +346,7 @@ footer{background:var(--night);color:#e3eeeb}footer .wrap{min-height:90px;font-s
   video.currentTime=t;
  }
  function cancelJump(){target=null}
- for(const e of ['pointerdown','touchstart','keydown','ended','error'])video.addEventListener(e,cancelJump,{passive:true});
+ for(const e of ['pointerdown','touchstart','keydown','ended'])video.addEventListener(e,cancelJump,{passive:true});
  video.addEventListener('seeked',()=>{
   const move=target;
   if(!move || video.seeking)return;
@@ -354,37 +358,118 @@ footer{background:var(--night);color:#e3eeeb}footer .wrap{min-height:90px;font-s
    video.currentTime=move.at;
   },120*move.attempt);
  });
+ // A top-level Safari navigation and an inline media request need not
+ // reach the same server. The alternate URL pins our own public release.
+ const hd=video.getAttribute('src'), small='william-martin-720.mp4';
+ const mirror='https://raw.githubusercontent.com/jcpeters08/stewart-soberg-history/103041ea5795b7ee3725f1741242def5085c09e8/film/'+small;
+ const phone=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0&&compact.matches||navigator.connection?.saveData;
+ const sources=phone?[mirror,small,hd]:[hd,mirror,small];
+ const notice=id('videoError'), direct=id('directFilm');
+ let source=0, request=0, watchdog, progressAt=0, resume=0, waitingForTime=null;
+ let requested=false, exhausted=false, watchTime=0;
+ function message(text=''){
+  notice.textContent=text;
+  notice.hidden=!text;
+ }
  function uncover(){
   play.hidden=true;video.controls=true;started=true;
+ }
+ function idleButton(label){
+  clearTimeout(watchdog);requested=false;
+  id('action').textContent=label;id('length').hidden=true;
+  video.controls=false;play.hidden=false;
+ }
+ function choose(n){
+  request++;source=n;cancelJump();
+  video.src=sources[n];
+ }
+ function observe(){
+  clearTimeout(watchdog);
+  if(!requested||video.ended)return;
+  progressAt=performance.now();watchTime=video.currentTime;
+  const check=()=>{
+   if(!requested||video.ended)return;
+   if(document.hidden){progressAt=performance.now()}
+   else if(video.error){recover();return}
+   else if(video.paused)return;
+   else if(Math.abs(video.currentTime-watchTime)>.05){
+    progressAt=performance.now();watchTime=video.currentTime;
+   }else if(performance.now()-progressAt>(resume>0?12000:8000)){
+    recover();return;
+   }
+   watchdog=setTimeout(check,1000);
+  };
+  watchdog=setTimeout(check,1000);
+ }
+ function recover(){
+  if(!requested)return;
+  requested=false;clearTimeout(watchdog);request++;
+  start=seconds(target?.at??waitingForTime??resume);
+  if(source+1>=sources.length){
+   exhausted=true;video.pause();
+   idleButton(start?'Retry at '+clock(start):'Try again');
+   message('The player couldn’t load the film. Try again or open it directly.');
+   return;
+  }
+  choose(source+1);
+  message('Trying another copy of the film…');
+  begin(start);
+ }
+ function begin(t){
+  const token=++request;
+  requested=true;uncover();
+  resume=t;waitingForTime=t>0?t:null;
+  if(video.readyState>=1){waitingForTime=null;if(t>0||video.currentTime>0)jump(t)}
+  // In particular, never await metadata or a fetch before the first play().
+  const rejected=e=>{
+   if(token!==request||!requested)return;
+   if(e.name==='NotAllowedError'){
+    idleButton(start?'Play from '+clock(start):'Play film');
+    message('Tap Play to continue.');return;
+   }
+   if(e.name!=='AbortError'||video.error)recover();
+  };
+  observe();
+  try{video.play()?.catch(rejected)}catch(e){rejected(e)}
  }
  function playFrom(t){
   start=seconds(t);
   const b=screen.getBoundingClientRect();
   if(b.top<-1 || b.bottom>window.innerHeight)screen.scrollIntoView({block:'center'});
-  id('videoError').hidden=true;
-  uncover();
   if(compact.matches)rail.open=false;
-  if(start>0 || video.readyState)jump(start);
-  // Keep the play call inside the user gesture, including on Safari.
-  const promise=video.play();
-  if(promise)promise.catch(e=>{
-   if(e.name!=='AbortError' && e.name!=='NotAllowedError')id('videoError').hidden=false;
-  });
-  video.focus({preventScroll:true});
+  message();
+  if(exhausted||video.error){choose(exhausted?0:(source+1)%sources.length);exhausted=false}
+  begin(start);
+  if(play.hidden)video.focus({preventScroll:true});
   mark(start);
  }
  video.addEventListener('loadedmetadata',()=>{
-  if(start>0 && Math.abs(video.currentTime-start)>0.4)jump(start);
+  const t=waitingForTime;waitingForTime=null;
+  if(t!==null&&Math.abs(video.currentTime-t)>.4)jump(t);
  });
- video.addEventListener('play',uncover);
+ video.addEventListener('play',()=>{
+  requested=true;uncover();observe();
+ });
+ video.addEventListener('playing',()=>{message();exhausted=false;observe()});
  video.addEventListener('timeupdate',()=>{
-  if(started)mark(target!==null&&target.attempt?target.at:video.currentTime);
-  if(target && !video.seeking && Math.abs(video.currentTime-target.at)<0.4)target=null;
+  const t=video.currentTime;
+  if(video.readyState>=2&&t>0&&!video.seeking&&!video.error&&waitingForTime===null){
+   resume=t;
+   if(!video.paused)message();
+  }
+  if(started)mark(target!==null&&target.attempt?target.at:t);
+  if(target && !video.seeking && Math.abs(t-target.at)<0.4)target=null;
  });
  video.addEventListener('seeking',()=>{if(started)mark(video.currentTime)});
- function fail(){play.hidden=true;video.controls=true;id('videoError').hidden=false}
- video.addEventListener('error',fail);
- video.querySelector('source').addEventListener('error',fail);
+ video.addEventListener('seeked',()=>{if(video.readyState>=2&&!video.error&&!target)resume=video.currentTime});
+ video.addEventListener('pause',()=>{
+  // A failed media element can dispatch pause before error.
+  if(!video.error){requested=false;clearTimeout(watchdog)}
+ });
+ video.addEventListener('ended',()=>{requested=false;clearTimeout(watchdog);message()});
+ video.addEventListener('error',()=>{if(video.error)recover()});
+ direct.addEventListener('click',()=>video.pause());
+ if(phone)choose(0);
  play.addEventListener('click',()=>playFrom(start));
  document.addEventListener('click',e=>{
   const a=e.target.closest('a');
@@ -418,7 +503,6 @@ footer{background:var(--night);color:#e3eeeb}footer .wrap{min-height:90px;font-s
  addEventListener('hashchange',incoming);
  mark(0);incoming();
  copy.hidden=false;
- if(video.error){fail();return}
  video.controls=false;play.hidden=false;
 })();
 
