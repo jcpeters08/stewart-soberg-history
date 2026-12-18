@@ -333,6 +333,27 @@ footer{background:var(--night);color:#e3eeeb}footer .wrap{min-height:90px;font-s
    line=j;
   }
  }
+ // WebKit can finish a seek on the previous time range while fetching
+ // an uncached section of a remote MP4. Check the position on 'seeked'.
+ // Retry only the explicit chapter/line action that is still current.
+ let target=null;
+ function jump(t){
+  target={at:t,attempt:0};
+  video.currentTime=t;
+ }
+ function cancelJump(){target=null}
+ for(const e of ['pointerdown','touchstart','keydown','ended','error'])video.addEventListener(e,cancelJump,{passive:true});
+ video.addEventListener('seeked',()=>{
+  const move=target;
+  if(!move || video.seeking)return;
+  if(Math.abs(video.currentTime-move.at)<1.5 || move.attempt>=3){target=null;return}
+  move.attempt++;
+  setTimeout(()=>{
+   if(move!==target || video.seeking)return;
+   if(Math.abs(video.currentTime-move.at)<1.5){target=null;return}
+   video.currentTime=move.at;
+  },120*move.attempt);
+ });
  function uncover(){
   play.hidden=true;video.controls=true;started=true;
  }
@@ -343,7 +364,7 @@ footer{background:var(--night);color:#e3eeeb}footer .wrap{min-height:90px;font-s
   id('videoError').hidden=true;
   uncover();
   if(compact.matches)rail.open=false;
-  if(start>0 || video.readyState)video.currentTime=start;
+  if(start>0 || video.readyState)jump(start);
   // Keep the play call inside the user gesture, including on Safari.
   const promise=video.play();
   if(promise)promise.catch(e=>{
@@ -353,10 +374,13 @@ footer{background:var(--night);color:#e3eeeb}footer .wrap{min-height:90px;font-s
   mark(start);
  }
  video.addEventListener('loadedmetadata',()=>{
-  if(start>0 && Math.abs(video.currentTime-start)>0.4)video.currentTime=start;
+  if(start>0 && Math.abs(video.currentTime-start)>0.4)jump(start);
  });
  video.addEventListener('play',uncover);
- video.addEventListener('timeupdate',()=>{if(started)mark(video.currentTime)});
+ video.addEventListener('timeupdate',()=>{
+  if(started)mark(target!==null&&target.attempt?target.at:video.currentTime);
+  if(target && !video.seeking && Math.abs(video.currentTime-target.at)<0.4)target=null;
+ });
  video.addEventListener('seeking',()=>{if(started)mark(video.currentTime)});
  function fail(){play.hidden=true;video.controls=true;id('videoError').hidden=false}
  video.addEventListener('error',fail);
@@ -374,7 +398,7 @@ footer{background:var(--night);color:#e3eeeb}footer .wrap{min-height:90px;font-s
   const match=location.hash.match(/^#t=(\d{1,3}(?:\.\d{1,4})?)$/);
   if(match && Number(match[1])<332){
    start=seconds(match[1]);
-   if(started){video.currentTime=start;screen.scrollIntoView({block:'center'})}
+   if(started){jump(start);screen.scrollIntoView({block:'center'})}
    else if(start){id('action').textContent='Play from '+clock(start);id('length').hidden=true}
    mark(start);
   }else if(location.hash==='#transcript'||location.hash==='#credits'){
