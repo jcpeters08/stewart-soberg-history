@@ -504,6 +504,45 @@ button.openCase,.returnCase{display:block;font-size:14px;padding:7px 0;line-heig
 }
 
 
+/* The film has its own URL. Keep all ten existing destinations visible. */
+header nav a.watchFilm{background:#f8ca8c;color:#102e36;border-color:#f8ca8c;padding-inline:14px;gap:5px}
+header nav a.watchFilm:hover,header nav a.watchFilm:focus-visible{background:#ffe2b6;border-color:#ffe2b6}
+header nav a.watchFilm svg{width:14px;height:14px}
+@media(min-width:1111px) and (max-width:1390px){
+ header{gap:14px;padding-inline:2.3%} header>button{font-size:25px;white-space:nowrap}
+ header nav button,header nav a{padding:8px clamp(7px,.72vw,11px);font-size:13px}
+}
+@media(min-width:701px) and (max-width:1110px){
+ header nav{display:grid;grid-template-columns:repeat(30,minmax(0,1fr));width:min(100%,620px);column-gap:2px}
+ header>button{white-space:nowrap}
+ header nav button,header nav a{grid-column:span 5;padding:6px 0;text-align:center}
+ header nav :is(button,a):nth-child(n+7){grid-column:span 6}
+}
+@media(min-width:701px) and (max-width:830px){header nav{width:100%}}
+@media(max-width:700px){
+ header nav a,header nav a.watchFilm{grid-column:span 4;padding-inline:1px;gap:4px;font-size:clamp(12px,3.35vw,14px)}
+}
+@media(max-width:365px){header nav a:not(.watchFilm) svg{display:none}}
+a.toMartin,a.filmFeature{background:#102e36;color:#fffefa;text-decoration:none}
+a.toMartin,.featurePlay{display:inline-flex;align-items:center;gap:9px;font-size:14px;line-height:1.35;font-weight:650}
+a.toMartin{padding:12px 15px;border-radius:6px;margin:7px 0}
+a.toMartin:hover,a.filmFeature:hover{background:#184653;color:#fffefa}
+a.toMartin span,.featurePlay span{color:#f8ca8c;font-size:13px}
+a.toMartin small,.featurePlay small{font:500 13px/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;color:#d1e3de}
+a.filmFeature{display:flex;gap:clamp(12px,2vw,24px);align-items:center;padding:13px 22px 13px 15px;margin:0 0 23px;border-radius:9px}
+a.filmFeature img{height:auto;width:clamp(125px,17vw,173px);border-radius:3px}
+.featureText{display:grid;gap:5px;margin:5px 0;font-size:14px;color:#d1e3de}
+.featureText strong{font:normal clamp(20px,2.25vw,28px)/1.12 var(--display);color:#fffefa}
+.featurePlay{margin-left:auto;white-space:nowrap;color:#ffdbac}
+@media(max-width:660px){
+ a.filmFeature{display:grid;grid-template-columns:min(32%,125px) 1fr;gap:9px 13px;padding:13px}
+ a.filmFeature img{grid-row:span 2;width:100%}
+ .featureText{font-size:13px;line-height:1.35;margin:0}
+ .featureText strong{font-size:19px}
+ .featurePlay{margin-left:0;font-size:13px}
+}
+
+
 /* Pike County survey sheet. Numbers and names identify each colored parcel. */
 .art-pike .pkSvg{position:absolute;inset:0;height:100%;object-fit:cover}
 .pkSvg{display:block;width:100%;overflow:hidden;font-family:var(--display);user-select:none}
@@ -738,7 +777,7 @@ button.openCase,.returnCase{display:block;font-size:14px;padding:7px 0;line-heig
 
 </style></head>
 <body><header><svg aria-hidden="true" viewBox="0 0 700 96" preserveAspectRatio="xMidYMax slice"><defs><path id="fir" d="M0 0v-42l-6 14h3l-8 12h6L-15 -4H-2V0H2V-4H15L5-16H11L3-28H6L0-42" fill="#102e36"/></defs><circle cx="322" cy="49" r="26" fill="#f8c687"/><path fill="#59898b" d="M0 73L105 45 148 52 197 23 213 28 237 12 284 50 301 42 337 61 418 30 437 36 478 13 501 35 526 25 606 62 700 65V96H0"/><path fill="#2f6368" d="M0 36L70 30 148 62 198 50 230 58 256 47 305 66 345 63 386 49 422 65 506 38 570 52 640 34 700 66V96H0"/><path fill="#a5c6b8" d="M247 73H454L390 76H290L341 79 415 80 368 83 418 88 399 96H242L330 88 295 82 265 81 318 78Z"/><path fill="#102e36" d="M0 15L105 49 221 69 307 83 148 96H0ZM700 13L582 28 488 68 398 85 431 96H700"/><g id="pines"></g></svg>
-<button data-whole>Stewart &amp; Soberg<small id="edition"></small></button><nav aria-label="Explore"><button data-whole class="on">Whole tree</button><button data-focus data-home>Family</button><button data-map>Map</button><button data-lines>Lineage</button><button data-search>People</button><button data-story>Stories</button><button data-records>Records</button><button data-route>Connections</button><a href="#lifespans" aria-haspopup="dialog"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 3v18h18M7 17v-5m5 5V5m5 12V9"/></svg>Lifespans</a><a href="#collection" aria-haspopup="dialog"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16v13H4zM2 3h20v5H2zM9 12h6"/></svg>Collection</a></nav></header>
+<button data-whole>Stewart &amp; Soberg<small id="edition"></small></button><nav aria-label="Explore"><button data-whole class="on">Whole tree</button><button data-focus data-home>Family</button><button data-map>Map</button><button data-lines>Lineage</button><button data-search>People</button><button data-story>Stories</button><button data-records>Records</button><button data-route>Connections</button><a href="#lifespans" aria-haspopup="dialog"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 3v18h18M7 17v-5m5 5V5m5 12V9"/></svg>Lifespans</a><a href="#collection" aria-haspopup="dialog"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16v13H4zM2 3h20v5H2zM9 12h6"/></svg>Collection</a><a class="watchFilm" href="film/" aria-label="Film · William Martin at Valley Forge" title="Watch William Martin at Valley Forge (5:32)"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 3 21 12 5 21Z"/></svg>Film</a></nav></header>
 <div id="collectionShortcuts" role="navigation" aria-label="From the collection"><a href="#soberg" aria-haspopup="dialog"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="4" r="2.5"/><path d="M12 7v4m-8 5v-5h16v5m-8-5v5"/><circle cx="4" cy="19" r="2.5"/><circle cx="12" cy="19" r="2.5"/><circle cx="20" cy="19" r="2.5"/></svg>Soberg branches</a><a href="#collection/photos" aria-haspopup="dialog"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 4h18v16H3zM3 16l5-5 4 4 4-5 5 6M15 7a1.2 1.2 0 1 0-.01 0"/></svg>Photos</a><a href="#iowa" aria-haspopup="dialog"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 5l7-2 6 2 7-2v16l-7 2-6-2-7 2zM9 3v16m6-14v16M3 13l6-2m6 2 7-2"/></svg>Iowa land map</a><a href="#farms" aria-haspopup="dialog"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 16V9l7-6 7 6v6m-9-1v-4h4v5M2 19q5-3 10 0t10 0"/></svg>Columbia farms</a><a href="#collection/pension" aria-haspopup="dialog"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 2h10l4 4v16H5zM14 2v6h5M9 12h6m-6 4h5"/></svg>Pension file</a><a href="#collection/sorcery" aria-haspopup="dialog"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 21l7-7m-4 4 1-7L17 2h5v5L12 17zM10 14l6-6"/></svg>Sorcery case</a></div>
 <main><section id="room" aria-label="Family tree">
 <div id="tools"><button class="lookup" data-search><svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13L18 18" stroke="currentColor" stroke-width="2"/></svg>Find a person<kbd>/</kbd></button>
@@ -2387,9 +2426,17 @@ function storyWho(k,t){
  const people=t==='A slander case at Utsola'?['olb1','gme']:[k];
  return '<div class="storyRole">'+people.filter(id=>P[id]).map(id=>nameWithKin(id,false)).join('')+'</div>'
 }
+function watchMartin(){
+ return '<a class="toMartin" href="film/"><span aria-hidden="true">▶</span> Watch the film <small>5:32</small></a>'
+}
+function filmFeature(){
+ return '<a href="film/" class="filmFeature">'+(D.private?'':'<img width="160" height="90" src="film/preview.webp" alt="">')+
+  '<span class="featureText"><strong>William Martin at Valley Forge</strong><span data-relation="wmky">'+esc(kinLine('wmky'))+'</span></span>'+
+  '<span class="featurePlay"><span aria-hidden="true">▶</span> Watch film <small>5:32</small></span></a>'
+}
 function relatedCases(k,one=false){
  const works=shelves.filter(s=>s.who.includes(k));
- return works.slice(0,one?1:3).map(s=>'<button type="button" class="go openCase" data-exhibit="'+s.id+'">Collection · '+esc(s.title)+' →</button>').join('')
+ return (k==='wmky'?watchMartin():'')+works.slice(0,one?1:3).map(s=>'<button type="button" class="go openCase" data-exhibit="'+s.id+'">Collection · '+esc(s.title)+' →</button>').join('')
 }
 function updateRelations(idx){
  kinFrom=idx===1?1:0;
@@ -2440,6 +2487,7 @@ function launchShelf(category,from=''){
  const listing=works.map(exhibitCard).join('');
  openDialog('Family collection','<div id="exhibitRoot" data-shelf="'+category+'">'+shelfTabs(category)+
   '<div class="shelfHeading"><div><h3>'+esc(heading)+'</h3><p>'+esc(hint[category])+'</p></div>'+frameSwitch()+'</div>'+
+  (category==='findings'||category==='all'?filmFeature():'')+
   '<div class="exhibitGrid">'+listing+'</div>'+(category!=='all'?'<a class="browseAll" data-exhibit="all" href="#collection/all">Browse all '+shelves.length+' items →</a>':'')+'</div>');
  dlg.classList.add('museum');
  history.replaceState(null,'',exhibitLink(category));
@@ -2487,7 +2535,7 @@ function openCase(w,index=0){
  const records='<details class="exReferences"><summary>Sources and supporting records</summary>'+proofs.map(r=>src(r,true)).join('')+'</details>';
  const other=shelfList(previousShelf);const pos=other.findIndex(v=>v.id===w.id),next=other[(pos+1)%other.length];
  openDialog('Family collection','<div id="exhibitRoot" data-current="'+w.id+'"><div class="volumeTop"><button type="button" class="go" data-caseback>‹ '+esc(shelfTitles[previousShelf])+'</button>'+frameSwitch()+'</div>'+
-  '<div class="volumeGrid"><div class="volumeTitle"><div class="workPlace">'+esc(w.where)+'</div><h3>'+esc(w.title)+'</h3>'+disposition(w)+map+'</div>'+
+  '<div class="volumeGrid"><div class="volumeTitle"><div class="workPlace">'+esc(w.where)+'</div><h3>'+esc(w.title)+'</h3>'+disposition(w)+(w.id==='pension'?watchMartin():'')+map+'</div>'+
   volumeFigure(w)+'<div class="volumeBody"><p>'+esc(w.body)+'</p>'+(w.caution?'<p class="readingNote">'+esc(w.caution)+'</p>':'')+branchCaseLink(w)+havenCrosslinks(w)+familyTrail(w)+
   (w.trail?'<button class="go openCase" data-lines="'+w.trail+'">Follow this branch →</button>':'')+records+'</div></div>'+
   '<div class="collectionBottom"><button class="go" data-caseback>‹ Back to collection</button>'+(next!==w?'<a href="'+exhibitLink(next.id)+'" data-exhibit="'+next.id+'">Next · '+esc(next.title)+' →</a>':'')+'</div></div>');
@@ -2642,7 +2690,7 @@ document.addEventListener('click',e=>{
   const which=openVolume?.w.id||'';
   stopPaper();launchShelf(previousShelf,which);return
  }
- const hot=b.matches('header nav a,#collectionShortcuts a');
+ const hot=b.matches('header nav a[href^="#"],#collectionShortcuts a[href^="#"]');
  if(!hot&&!b.hasAttribute('data-exhibit')&&!b.hasAttribute('data-open-chart'))return;
  e.preventDefault();
  if(b.classList.contains('exhibitCard'))shelfScroll=dlg.scrollTop;
